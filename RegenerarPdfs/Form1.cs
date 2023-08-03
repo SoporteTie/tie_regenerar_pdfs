@@ -13,12 +13,13 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Mane.CrystalReports;
+using Mane.Helpers;
 
 namespace RegenerarPdfs
 {
     public partial class Form1 : Form, IConfig
     {
-       
+        public SiElAdjuntoNoExiste SiPdfNoExiste { get => (SiElAdjuntoNoExiste)cbSiNoExisteArchivo.SelectedValue; }
         public Config Config => Config.Current;
         public string RutaRpt { get => tbReporte.Text; set => tbReporte.Text = value; }
         public string ConsultaODocNums { get => rtbConsulta.Text; set => rtbConsulta.Text = value; }
@@ -48,6 +49,7 @@ namespace RegenerarPdfs
         {
             InitializeComponent();
             CargarConfig();
+            Utils.EnumToComboBox<SiElAdjuntoNoExiste>(cbSiNoExisteArchivo);
         }
 
         private void label3_Click(object sender, EventArgs e)
@@ -83,8 +85,8 @@ namespace RegenerarPdfs
             Tabla = c.Tabla;
             BuscarPorDocNum = c.BuscarPorDocNum;
             CampodeUsuario = c.CampodeUsuario;
-            Dependencias.VersionDeCrystal = c.VersionDeCrystal;
-
+            if (Version.TryParse(c.VersionDeCrystal, out Version v))
+                Dependencias.VersionDeCrystal = v;
         }
 
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
@@ -154,30 +156,64 @@ namespace RegenerarPdfs
                         var dt = Bd.Query(Tabla + " t0")
                             .Join("ATC1 t1", "t1.AbsEntry", "t0.AtcEntry")
                             .Where("t1.FileExt", "pdf")
-                            .Select("t1.trgtPath", "t1.FileName", "t1.FileExt").Get();
+                            .Select("t1.trgtPath", "t1.FileName", "t1.FileExt")
+                            .Where("t0.DocEntry",docEntry)
+                            .Get();
                         if (dt.Rows.Count == 0)
-                            throw new Exception("No se encontró un archivo anexado para reemplazar docentry: " + docEntry);
-                        var r = dt.Rows[0];
-                        rutaPdf = Path.Combine(r["trgtPath"].ToString(), $"{r["FileName"]}.{r["FileExt"]}");
+                            rutaPdf = "";
+                        else
+                        {
+                            var r = dt.Rows[dt.Rows.Count - 1];
+                            rutaPdf = Path.Combine(r["trgtPath"].ToString(), $"{r["FileName"]}.{r["FileExt"]}");
+                        }
+                        
 
                     }
                     else
                     {
-                        rutaPdf = Bd.Query(Tabla).Select(CampodeUsuario).Where("DocEntry", docEntry).GetScalar().ToString();
+                        rutaPdf = Bd.Query(Tabla).Select(CampodeUsuario).Where("DocEntry", docEntry).GetScalar()?.ToString();
                     }
-                    if (!File.Exists(rutaPdf))
-                        throw new Exception($"no se encontró el archivo {rutaPdf}  docentry: {docEntry}");
+
+                    if (string.IsNullOrEmpty(rutaPdf))
+                    {
+                        switch (SiPdfNoExiste)
+                        {
+                            case SiElAdjuntoNoExiste.LanzarExepcion:
+                                throw new Exception($"no se encontró el archivo {rutaPdf}  docentry: {docEntry}");
+                            case SiElAdjuntoNoExiste.Omitir:
+                                AddLog("Archvo omitido -> " + docEntry);
+                                continue;
+                            case SiElAdjuntoNoExiste.CrearArchivo:
+                                rutaPdf = Path.GetDirectoryName(Application.ExecutablePath);
+                                Directory.CreateDirectory(Tabla);
+                                rutaPdf = Path.Combine(rutaPdf, Tabla, docEntry + ".pdf");
+                                break;
+                            default:
+                                break;
+                        }
+                        
+                    }
+                        
                     AddLog("Creando reportes...");
                     rpt.SetParameterValue(0, docEntry);
                     Mane.Helpers.Log.Add(docEntry.ToString());
-                    rpt.ExportToDisk(CrystalExportFormat.PortableDocFormat, rutaPdf);
-                    AddLog($"Exportado -> {item}");
+                    try
+                    {
+                        rpt.ExportToDisk(CrystalExportFormat.PortableDocFormat, rutaPdf);
+                    }
+                    catch (Exception e)
+                    {
+                        AddLog($"Error -> {docEntry} {e.Message}");
+                    }
+                    AddLog($"Exportado -> {item} {rutaPdf}");
                 }
+                rpt.Dispose();
             }
             catch (Exception e)
             {
                 AddLog(e.ToString());
             }
+            
         }
         private void button1_Click(object sender, EventArgs e)
         {
@@ -185,7 +221,11 @@ namespace RegenerarPdfs
             GenerarPdfs();
             Cursor = Cursors.Default;
         }
-       
-       
+    }
+    public enum SiElAdjuntoNoExiste
+    {
+        LanzarExepcion,
+        Omitir,
+        CrearArchivo
     }
 }

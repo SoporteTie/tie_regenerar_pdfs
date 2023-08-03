@@ -35,7 +35,9 @@ namespace RegenerarPdfs
             Servidor = Servidor,
             NombreBD = NombreBd,
             Usuario = Usuario,
-            Contrasena = Contrasena
+            Contrasena = Contrasena,
+            Driver = Driver,
+            Puerto = Puerto
 
         };
         public bool AdjuntarEnAnexos { get; set; }
@@ -48,8 +50,10 @@ namespace RegenerarPdfs
         public string NombreBd { get; set; }
         public string Usuario { get; set; }
         public string Contrasena { get; set; }
+        public int Puerto { get; set; }
+        public string Driver { get; set; }
         public TipoDeBd TipoDeBD { get; set; }
-        public Version VersionDeCrystal { get; set; }
+        public string VersionDeCrystal { get; set; }
 
         public void Save()
         {

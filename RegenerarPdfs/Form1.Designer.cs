@@ -44,6 +44,8 @@
             this.label3 = new System.Windows.Forms.Label();
             this.tbTabla = new System.Windows.Forms.TextBox();
             this.label4 = new System.Windows.Forms.Label();
+            this.cbSiNoExisteArchivo = new System.Windows.Forms.ComboBox();
+            this.label5 = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.SuspendLayout();
@@ -91,7 +93,7 @@
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(276, 191);
+            this.button1.Location = new System.Drawing.Point(441, 189);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(112, 40);
             this.button1.TabIndex = 4;
@@ -126,12 +128,14 @@
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.label5);
+            this.groupBox2.Controls.Add(this.cbSiNoExisteArchivo);
             this.groupBox2.Controls.Add(this.chkCampoDeUsuario);
             this.groupBox2.Controls.Add(this.chkAnexo);
             this.groupBox2.Controls.Add(this.tbCampo);
-            this.groupBox2.Location = new System.Drawing.Point(33, 193);
+            this.groupBox2.Location = new System.Drawing.Point(12, 193);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(209, 80);
+            this.groupBox2.Size = new System.Drawing.Size(254, 97);
             this.groupBox2.TabIndex = 2;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Adjuntar en";
@@ -162,7 +166,7 @@
             // 
             this.tbCampo.Location = new System.Drawing.Point(134, 39);
             this.tbCampo.Name = "tbCampo";
-            this.tbCampo.Size = new System.Drawing.Size(60, 20);
+            this.tbCampo.Size = new System.Drawing.Size(83, 20);
             this.tbCampo.TabIndex = 5;
             // 
             // rtbLog
@@ -170,16 +174,16 @@
             this.rtbLog.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.rtbLog.Location = new System.Drawing.Point(33, 304);
+            this.rtbLog.Location = new System.Drawing.Point(33, 321);
             this.rtbLog.Name = "rtbLog";
-            this.rtbLog.Size = new System.Drawing.Size(504, 96);
+            this.rtbLog.Size = new System.Drawing.Size(504, 79);
             this.rtbLog.TabIndex = 3;
             this.rtbLog.Text = "";
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(46, 278);
+            this.label3.Location = new System.Drawing.Point(46, 305);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(25, 13);
             this.label3.TabIndex = 6;
@@ -202,6 +206,24 @@
             this.label4.Size = new System.Drawing.Size(34, 13);
             this.label4.TabIndex = 6;
             this.label4.Text = "Tabla";
+            // 
+            // cbSiNoExisteArchivo
+            // 
+            this.cbSiNoExisteArchivo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbSiNoExisteArchivo.FormattingEnabled = true;
+            this.cbSiNoExisteArchivo.Location = new System.Drawing.Point(128, 65);
+            this.cbSiNoExisteArchivo.Name = "cbSiNoExisteArchivo";
+            this.cbSiNoExisteArchivo.Size = new System.Drawing.Size(120, 21);
+            this.cbSiNoExisteArchivo.TabIndex = 7;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(12, 68);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(110, 13);
+            this.label5.TabIndex = 8;
+            this.label5.Text = "Si el archivo no existe";
             // 
             // Form1
             // 
@@ -248,6 +270,8 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.TextBox tbTabla;
         private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.ComboBox cbSiNoExisteArchivo;
     }
 }
 
