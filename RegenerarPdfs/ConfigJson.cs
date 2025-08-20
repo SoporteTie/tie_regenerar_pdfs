@@ -13,6 +13,10 @@ namespace RegenerarPdfs
 {
     public class Config : IConfig
     {
+        public Config()
+        {
+            ParametrosDeRpt = new List<ParametrosDelRpt>();
+        }
         public static string RutaBase() => Path.GetDirectoryName(Application.ExecutablePath);
         public static string RutaConfig() => Path.Combine(RutaBase(), "config.json");
         private static Config currentConfig;
@@ -27,33 +31,15 @@ namespace RegenerarPdfs
                 }
                 return currentConfig;
             } }
-        [JsonIgnore]
-        public Conexion Conexion => new Conexion
-        {
-            Nombre = "1",
-            TipoDeBaseDeDatos = TipoDeBD,
-            Servidor = Servidor,
-            NombreBD = NombreBd,
-            Usuario = Usuario,
-            Contrasena = Contrasena,
-            Driver = Driver,
-            Puerto = Puerto
-
-        };
         public bool AdjuntarEnAnexos { get; set; }
         public bool BuscarPorDocNum { get; set; }
         public string CampodeUsuario { get; set; }
         public string ConsultaODocNums { get; set; }
         public string RutaRpt { get; set; }
         public string Tabla { get; set; }
-        public string Servidor { get; set; }
-        public string NombreBd { get; set; }
-        public string Usuario { get; set; }
-        public string Contrasena { get; set; }
-        public int Puerto { get; set; }
-        public string Driver { get; set; }
-        public TipoDeBd TipoDeBD { get; set; }
         public string VersionDeCrystal { get; set; }
+        public string KeyParam { get; set; }
+        public ICollection<ParametrosDelRpt> ParametrosDeRpt { get; set; }
 
         public void Save()
         {

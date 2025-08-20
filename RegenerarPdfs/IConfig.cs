@@ -1,4 +1,6 @@
-﻿namespace RegenerarPdfs
+﻿using System.Collections.Generic;
+
+namespace RegenerarPdfs
 {
     public interface IConfig
     {

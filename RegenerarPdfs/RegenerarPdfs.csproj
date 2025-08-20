@@ -34,6 +34,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="CrystalDecisions.CrystalReports.Engine, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
+    <Reference Include="CrystalDecisions.ReportSource, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
+    <Reference Include="CrystalDecisions.Shared, Version=13.0.4000.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -57,6 +60,7 @@
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
     <Compile Include="IConfig.cs" />
+    <Compile Include="ParametrosDelRpt.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Form1.resx">
@@ -86,15 +90,11 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\maneglez\ManeDLL\Mane.BD\Mane.BD.csproj">
+    <ProjectReference Include="C:\Users\mane_\source\repos\maneglez\ManeDLL\Mane.BD\Mane.BD.csproj">
       <Project>{1698b67f-99ac-4a51-a19c-000c170b54b5}</Project>
       <Name>Mane.BD</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\maneglez\ManeDLL\Mane.CrystalReports\Mane.CrystalReports.csproj">
-      <Project>{9f07b1d9-f2d1-4029-b9db-9d612f37a170}</Project>
-      <Name>Mane.CrystalReports</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\maneglez\ManeDLL\Mane.Helpers\Mane.Helpers.csproj">
+    <ProjectReference Include="C:\Users\mane_\source\repos\maneglez\ManeDLL\Mane.Helpers\Mane.Helpers.csproj">
       <Project>{6344b9e2-f825-4165-b506-ab3e2f822a49}</Project>
       <Name>Mane.Helpers</Name>
     </ProjectReference>

@@ -5,11 +5,9 @@ VisualStudioVersion = 17.4.33213.308
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RegenerarPdfs", "RegenerarPdfs\RegenerarPdfs.csproj", "{CD3FF884-D458-47DB-8B11-A52DC73457D2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mane.Helpers", "..\maneglez\ManeDLL\Mane.Helpers\Mane.Helpers.csproj", "{6344B9E2-F825-4165-B506-AB3E2F822A49}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mane.Helpers", "C:\Users\mane_\source\repos\maneglez\ManeDLL\Mane.Helpers\Mane.Helpers.csproj", "{6344B9E2-F825-4165-B506-AB3E2F822A49}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mane.BD", "..\maneglez\ManeDLL\Mane.BD\Mane.BD.csproj", "{1698B67F-99AC-4A51-A19C-000C170B54B5}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mane.CrystalReports", "..\maneglez\ManeDLL\Mane.CrystalReports\Mane.CrystalReports.csproj", "{9F07B1D9-F2D1-4029-B9DB-9D612F37A170}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mane.BD", "C:\Users\mane_\source\repos\maneglez\ManeDLL\Mane.BD\Mane.BD.csproj", "{1698B67F-99AC-4A51-A19C-000C170B54B5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -29,10 +27,6 @@ Global
 		{1698B67F-99AC-4A51-A19C-000C170B54B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1698B67F-99AC-4A51-A19C-000C170B54B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1698B67F-99AC-4A51-A19C-000C170B54B5}.Release|Any CPU.Build.0 = Release|Any CPU
-		{9F07B1D9-F2D1-4029-B9DB-9D612F37A170}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{9F07B1D9-F2D1-4029-B9DB-9D612F37A170}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{9F07B1D9-F2D1-4029-B9DB-9D612F37A170}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{9F07B1D9-F2D1-4029-B9DB-9D612F37A170}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,5 +1,5 @@
-﻿//using CrystalDecisions.CrystalReports.Engine;
-//using CrystalDecisions.Shared;
+﻿using CrystalDecisions.CrystalReports.Engine;
+using CrystalDecisions.Shared;
 using Mane.BD;
 using System;
 using System.Collections.Generic;
@@ -12,18 +12,56 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Mane.CrystalReports;
 using Mane.Helpers;
+
 
 namespace RegenerarPdfs
 {
     public partial class Form1 : Form, IConfig
     {
+        public BindingList<ParametrosDelRpt> ParametrosDeRpt { get; set; }
         public SiElAdjuntoNoExiste SiPdfNoExiste { get => (SiElAdjuntoNoExiste)cbSiNoExisteArchivo.SelectedValue; }
         public Config Config => Config.Current;
         public string RutaRpt { get => tbReporte.Text; set => tbReporte.Text = value; }
         public string ConsultaODocNums { get => rtbConsulta.Text; set => rtbConsulta.Text = value; }
-        public string Tabla { get => tbTabla.Text; set => tbTabla.Text = value; }
+        public string KeyParam { get => tbKeyParam.Text; set => tbKeyParam.Text = value; }
+        public string Tabla { get
+            {
+                switch ((TipoObjeto)cbTabla.SelectedValue)
+                {
+                    case TipoObjeto.Factura:
+                        return "OINV";
+                    case TipoObjeto.NotaCredito:
+                        return "ORIN";
+                    case TipoObjeto.Pago:
+                        return "ORCT";
+                    case TipoObjeto.FacturaAnticipo:
+                        return "ODPI";
+                    default:
+                        return "OINV";
+                }
+            } set
+            {
+                switch (value)
+                {
+                    case "OINV":
+                        cbTabla.SelectedValue = TipoObjeto.Factura;
+                        break;
+                    case "ORIN":
+                        cbTabla.SelectedValue = TipoObjeto.NotaCredito;
+                        break;
+                    case "ORCT":
+                        cbTabla.SelectedValue = TipoObjeto.Pago;
+                        break;
+                    case "ODPI":
+                        cbTabla.SelectedValue = TipoObjeto.FacturaAnticipo;
+                        break;
+                    default:
+                       // cbTabla.SelectedIndex = 0;
+                        break;
+                }
+            }
+        }
         public string Log { get => rtbLog.Text; set {
 
                     rtbLog.Text = value; 
@@ -45,13 +83,26 @@ namespace RegenerarPdfs
             }
         }
         public string CampodeUsuario { get => tbCampo.Text; set => tbCampo.Text = value; }
+       
         public Form1()
         {
             InitializeComponent();
+            Bd.JsonEncryptPassword = "mane123";
+            Mane.BD.Forms.Helper.SuscribeFormToConfigKeyCombination(this);
+            ParametrosDeRpt = new BindingList<ParametrosDelRpt>();
+            dataGridView1.DataSource = ParametrosDeRpt;
             CargarConfig();
+            Utils.EnumToComboBox<TipoObjeto>(cbTabla);
             Utils.EnumToComboBox<SiElAdjuntoNoExiste>(cbSiNoExisteArchivo);
         }
 
+        public enum TipoObjeto
+        {
+            Factura,
+            NotaCredito,
+            Pago,
+            FacturaAnticipo
+        }
         private void label3_Click(object sender, EventArgs e)
         {
 
@@ -69,15 +120,19 @@ namespace RegenerarPdfs
             c.Tabla = Tabla;
             c.BuscarPorDocNum = BuscarPorDocNum;
             c.CampodeUsuario = CampodeUsuario;
+            c.KeyParam = KeyParam;
+            c.ParametrosDeRpt.Clear();
+            foreach (var item in ParametrosDeRpt)
+            {
+                c.ParametrosDeRpt.Add(item);
+            }
             c.Save();
         }
         private void CargarConfig()
         {
 
             Bd.Conexiones.Clear();
-            var con = Config.Conexion;
-            con.Nombre = "1";
-            Bd.Conexiones.Add(con);
+            Bd.Conexiones.AddRange(Bd.LoadConnectionsFromFile());
             var c = Config;
             RutaRpt = c.RutaRpt;
             ConsultaODocNums = c.ConsultaODocNums;
@@ -85,8 +140,11 @@ namespace RegenerarPdfs
             Tabla = c.Tabla;
             BuscarPorDocNum = c.BuscarPorDocNum;
             CampodeUsuario = c.CampodeUsuario;
-            if (Version.TryParse(c.VersionDeCrystal, out Version v))
-                Dependencias.VersionDeCrystal = v;
+            KeyParam = c.KeyParam;
+            foreach (var item in c.ParametrosDeRpt)
+            {
+                ParametrosDeRpt.Add(item);
+            }
         }
 
         private void Form1_FormClosing(object sender, FormClosingEventArgs e)
@@ -113,7 +171,7 @@ namespace RegenerarPdfs
                 var docs = new List<int>();
                 if (string.IsNullOrEmpty(ConsultaODocNums))
                     throw new Exception("La consulta o docnums esta vacio");
-                if (ConsultaODocNums.Contains("select"))
+                if (ConsultaODocNums.ToLower().Contains("select"))
                 {
                     var dt = Bd.RawQuery(ConsultaODocNums).Get();
                     foreach (DataRow r in dt.Rows)
@@ -137,11 +195,51 @@ namespace RegenerarPdfs
                 }
                 if (!File.Exists(RutaRpt))
                     throw new Exception("El reporte especificado no existe");
+                //if (string.IsNullOrWhiteSpace(KeyParam))
+                //{
+                //    tbKeyParam.Focus();
+                //    throw new Exception("Falta el nombre del parámetro clave");
+                //}
+                    
 
                 var rpt = new ReportDocument();
                 rpt.Load(RutaRpt);
                 var c = Bd.Conexiones[0];
-                rpt.SetDatabaseLogon(c.Usuario, c.Contrasena);
+                //rpt.SetDatabaseLogon(c.Usuario, c.Contrasena, c.ServerName(), c.NombreBD);
+                var crConnectionInfo = new ConnectionInfo()
+                {
+                    UserID = c.Usuario,
+                    Password = c.Contrasena,
+                    ServerName = c.ServerName(),
+                    DatabaseName = c.NombreBD
+                };
+                void setLoginTables(ReportDocument r)
+                {
+                    foreach (Table table in r.Database.Tables)
+                    {
+                        var crtableLogoninfo = table.LogOnInfo;
+                        crtableLogoninfo.ConnectionInfo = crConnectionInfo;
+                        table.ApplyLogOnInfo(crtableLogoninfo);
+                    }
+                    try
+                    {
+                        if (r.Subreports.Count > 0)
+                        {
+                            foreach (ReportDocument rs in r.Subreports)
+                            {
+                                setLoginTables(rs);
+                            }
+                        }
+                    }
+                    catch (Exception)
+                    {
+
+                        //throw;
+                    }
+                }
+                setLoginTables(rpt);
+               
+                AddLog("Creando reportes...");
                 foreach (var item in docs)
                 {
                     var docEntry = item;
@@ -193,19 +291,32 @@ namespace RegenerarPdfs
                         }
                         
                     }
+                    if (string.IsNullOrWhiteSpace(KeyParam))
+                    {
+                        rpt.SetParameterValue(0, docEntry);
+                    }
+                    else
+                    {
+                        rpt.SetParameterValue(KeyParam, docEntry);
+                    }
                         
-                    AddLog("Creando reportes...");
-                    rpt.SetParameterValue(0, docEntry);
-                    Mane.Helpers.Log.Add(docEntry.ToString());
+                    foreach (var p in ParametrosDeRpt)
+                    {
+                        if (string.IsNullOrWhiteSpace(p.Nombre))
+                            continue;
+                        rpt.SetParameterValue(p.Nombre, p.Valor);
+                    }
+                   // rpt.Refresh();
                     try
                     {
-                        rpt.ExportToDisk(CrystalExportFormat.PortableDocFormat, rutaPdf);
+                        rpt.ExportToDisk(ExportFormatType.PortableDocFormat, rutaPdf);
+                        AddLog($"Exportado -> {item} {rutaPdf}");
                     }
                     catch (Exception e)
                     {
                         AddLog($"Error -> {docEntry} {e.Message}");
                     }
-                    AddLog($"Exportado -> {item} {rutaPdf}");
+                   
                 }
                 rpt.Dispose();
             }
